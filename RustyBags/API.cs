@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -9,18 +10,16 @@ public static class API
 {
     public static bool IsBag(string sharedName) => BagSetup.bags.ContainsKey(sharedName);
     public static bool IsQuiver(string sharedName) => BagSetup.bags.TryGetValue(sharedName, out BagSetup bagSetup) && bagSetup.isQuiver;
-    public static void RegisterCustomBag(ItemDrop item, List<Vector2i> sizes, bool isQuiver = false, bool isOreBag = false, float baseCarryWeight = 0f)
+    
+    public static List<Inventory> GetAllBagInventories(this Player player)
     {
-        if (sizes.Count == 0) return;
-        BagSetup setup = new BagSetup(item, isQuiver, isOreBag);
-        for (int index = 0; index < sizes.Count; ++index)
-        {
-            int i = index + 1;
-            Vector2i vector = sizes[index];
-            setup.AddSizePerQuality(i, vector.x, vector.y);
-        }
-        setup.statusEffect.m_baseCarryWeight = baseCarryWeight;
+        return player.GetInventory().GetAllItems().Where(i => i is Bag).Select(i => (Inventory)((Bag)i).inventory).ToList();
     }
+
+    public static Inventory? GetCurrentBagInventory(this Player player) =>
+        player.GetEquippedBag()?.inventory as Inventory;
+
+    public static bool HasBagEquipped(this Player player) => player.GetEquippedBag() != null;
 }
 
 public static class RustyBags_API
@@ -34,7 +33,9 @@ public static class RustyBags_API
 
     private static readonly MethodInfo? API_IsBag;
     private static readonly MethodInfo? API_IsQuiver;
-    private static readonly MethodInfo? API_RegisterCustomBag;
+    private static readonly MethodInfo? API_GetAllBagInventories;
+    private static readonly MethodInfo? API_GetEquippedBagInventory;
+    private static readonly MethodInfo? API_HasBagEquipped;
     
     static RustyBags_API()
     {
@@ -43,21 +44,33 @@ public static class RustyBags_API
 
         API_IsBag = api.GetMethod("IsBag", BindingFlags.Public | BindingFlags.Static);
         API_IsQuiver = api.GetMethod("IsQuiver", BindingFlags.Public | BindingFlags.Static);
-        API_RegisterCustomBag = api.GetMethod("RegisterCustomBag", BindingFlags.Public | BindingFlags.Static);
-    }
-
-    public static void RegisterCustomBag(ItemDrop item, List<Vector2i> sizes, bool isQuiver = false,
-        bool isOreBag = false, float baseCarryWeight = 0f)
-    {
-        API_RegisterCustomBag?.Invoke(null, new object[] { item, sizes, isQuiver, isOreBag, baseCarryWeight });
+        API_GetAllBagInventories = api.GetMethod("GetAllBagInventories", BindingFlags.Public | BindingFlags.Static);
+        API_GetEquippedBagInventory = api.GetMethod("GetEquippedBagInventory", BindingFlags.Public | BindingFlags.Static);
+        API_HasBagEquipped = api.GetMethod("HasBagEquipped", BindingFlags.Public | BindingFlags.Static);
     }
 
     public static bool IsBag(this ItemDrop.ItemData item) => IsBag(item.m_shared.m_name);
     public static bool IsQuiver(this ItemDrop.ItemData item) => IsQuiver(item.m_shared.m_name);
 
     public static bool IsBag(string sharedName) =>
-        (bool)(API_IsBag?.Invoke(null, new object[] { sharedName }) ?? false);
+        (bool)(API_IsBag?.Invoke(null, [sharedName]) ?? false);
 
     public static bool IsQuiver(string sharedName) =>
-        (bool)(API_IsQuiver?.Invoke(null, new object[] { sharedName }) ?? false);
+        (bool)(API_IsQuiver?.Invoke(null, [sharedName]) ?? false);
+    
+    public static bool HasBagEquipped(this Player player) => (bool)(API_GetEquippedBagInventory?.Invoke(null, [player]) ?? false);
+
+    public static List<Inventory> GetAllBagInventories(this Player player)
+    {
+        var result = API_GetAllBagInventories?.Invoke(null, [player]);
+        if (result is not List<Inventory> inventories) return [];
+        return inventories;
+    }
+
+    public static Inventory? GetEquippedBagInventory(this Player player)
+    {
+        var result = API_GetEquippedBagInventory?.Invoke(null, [player]);
+        if (result is not Inventory inventory) return null;
+        return inventory;
+    }
 }

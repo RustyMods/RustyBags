@@ -1,3 +1,9 @@
+## 1.3.6
+- fixed upgrading bag not transferring items.
+
+## 1.3.5
+- deep north update
+
 # 1.3.4
 - AzuEPI fix
 

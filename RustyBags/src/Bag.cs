@@ -75,7 +75,7 @@ public class BagSetup
     public BagSetup(Item item, int width, int height, bool isQuiver = false, bool isOreBag = false, bool replaceShader = true)
     {
         string sharedName = $"${item.Name.Key}";
-        englishName = new Regex(@"[=\n\t\\""\'\[\]]*").Replace(Item.english.Localize(sharedName), "").Trim();
+        englishName = item.Name.Localizations["English"];
         sizes[1] = new Size(width, height);
         this.isQuiver = isQuiver;
         this.isOreBag = isOreBag;
@@ -98,6 +98,7 @@ public class BagSetup
     public BagSetup(ItemDrop item, bool isQuiver = false, bool isOreBag = false)
     {
         string sharedName = item.m_itemData.m_shared.m_name;
+        englishName = new Regex(@"[=\n\t\\""\'\[\]]*").Replace(Item.english.Localize(sharedName), "").Trim();
         englishName = new Regex(@"[=\n\t\\""\'\[\]]*").Replace(Item.english.Localize(sharedName), "").Trim();
         this.isQuiver = isQuiver;
         this.isOreBag = isOreBag;
@@ -201,7 +202,7 @@ public class Bag : ItemDrop.ItemData
     private const string BAG_DATA_KEY = "RustyBag.CustomData.Inventory.Data";
     private const string BAG_AUTO_KEY = "RustyBag.CustomData.AutoOpen";
     private const string BAG_HIDE_KEY = "RustyBag.CustomData.Hidden";
-    private static readonly HashSet<string> lanternNames = new() { "$item_lantern" };
+    private static readonly HashSet<string> lanternNames = new() { "$item_lantern", "$item_lanternDN" };
     public static void RegisterLantern(string name) => lanternNames.Add(name);
     
     public BagInventory inventory = new("Bag", null, null, 8, 4);
@@ -300,7 +301,7 @@ public class Bag : ItemDrop.ItemData
         m_customData[BAG_DATA_KEY] = pkg.GetBase64();
     }
 
-    private void UpdateTeleportable() => m_shared.m_teleportable = ZoneSystem.instance && inventory.IsTeleportable();
+    private void UpdateTeleportable() => m_shared.m_teleportable = ZoneSystem.instance && inventory.IsTeleportable(false);
 
     protected virtual void UpdateAttachments()
     {
@@ -446,7 +447,7 @@ public class Bag : ItemDrop.ItemData
         [UsedImplicitly]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            MethodInfo? targetMethod = AccessTools.Method(typeof(Inventory), nameof(Inventory.AddItem), new[]{typeof(ItemDrop.ItemData)});
+            MethodInfo? targetMethod = AccessTools.Method(typeof(Inventory), nameof(Inventory.AddItem), [typeof(ItemDrop.ItemData)]);
             MethodInfo? newMethod = AccessTools.Method(typeof(Humanoid_Pickup_Transpiler), nameof(AddIntoBag));
 
             return new CodeMatcher(instructions)

@@ -107,13 +107,10 @@ public class BagInventory : Inventory
     }
 }
 
-public class QuiverInventory : BagInventory
+public class QuiverInventory(string name, Bag bag, Sprite? bkg, int w, int h)
+    : BagInventory(name, bag, bkg, w, h)
 {
-    private readonly string ammoType;
-    public QuiverInventory(string name, Bag bag, Sprite? bkg, int w, int h) : base(name, bag, bkg, w, h)
-    {
-        ammoType = bag.m_shared.m_ammoType;
-    }
+    private readonly string ammoType = bag.m_shared.m_ammoType;
 
     public override bool CanAddItem(ItemDrop.ItemData item)
     {

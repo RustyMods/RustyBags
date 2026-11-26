@@ -65,7 +65,7 @@ public static class BagGui
                 }
                 __instance.m_moveItemEffects.Create(__instance.transform.position, Quaternion.identity); 
                 return false;
-            }
+            }   
             
             return true;
         }
@@ -79,45 +79,61 @@ public static class BagGui
         private static void Postfix(InventoryGrid __instance)
         {
             if (__instance.m_inventory is not BagInventory) return;
-            foreach (InventoryGrid.Element? element in __instance.m_elements)
+            foreach (InventoryElement? element in __instance.m_elements)
             {
-                element.m_go.transform.Find("binding").GetComponent<TMP_Text>().enabled = false;
+                
+                element.transform.Find("binding").GetComponent<TMP_Text>().enabled = false;
             }
         }
     }
     
-    [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.DoCrafting))]
-    private static class InventoryGui_DoCraft_Transpile
-    {
-        [UsedImplicitly]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-        {
-            MethodInfo? targetMethod = AccessTools.Method(typeof(Inventory), nameof(Inventory.AddItem),
-                new[]
-                {
-                    typeof(string), typeof(int), typeof(int), typeof(int), typeof(long), typeof(string),
-                    typeof(Vector2i), typeof(bool)
-                });
-            MethodInfo? method = AccessTools.Method(typeof(InventoryGui_DoCraft_Transpile), nameof(AddCustomData));
-            CodeInstruction[] newInstructions = {
-                new (OpCodes.Dup),
-                new (OpCodes.Ldarg_0),
-                new (OpCodes.Call, method)
-            };
-            return new CodeMatcher(instructions)
-                .Start()
-                .MatchStartForward(new CodeMatch(OpCodes.Callvirt, targetMethod))
-                .Advance(1)
-                .Insert(newInstructions)
-                .InstructionEnumeration();
-        }
+    // [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.DoCrafting))]
+    // private static class InventoryGui_DoCraft_Transpile
+    // {
+    //     [UsedImplicitly]
+    //     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    //     {
+    //         MethodInfo? targetMethod = AccessTools.Method(typeof(Inventory), nameof(Inventory.AddItem),
+    //         [
+    //             typeof(string), typeof(int), typeof(int), typeof(int), typeof(long), typeof(string),
+    //                 typeof(Vector2i), typeof(bool), typeof(bool), typeof(bool)
+    //         ]);
+    //         MethodInfo? method = AccessTools.Method(typeof(InventoryGui_DoCraft_Transpile), nameof(AddCustomData));
+    //         CodeInstruction[] newInstructions =
+    //         [
+    //             new (OpCodes.Dup),
+    //             new (OpCodes.Ldarg_0),
+    //             new (OpCodes.Call, method)
+    //         ];
+    //         return new CodeMatcher(instructions)
+    //             .Start()
+    //             .MatchStartForward(new CodeMatch(OpCodes.Callvirt, targetMethod))
+    //             .Advance(1)
+    //             .Insert(newInstructions)
+    //             .InstructionEnumeration();
+    //     }
+    //
+    //     public static void AddCustomData(ItemDrop.ItemData? item, InventoryGui instance)
+    //     {
+    //         if (item is not Bag bag || instance.m_craftUpgradeItem is not Bag oldBag) return;
+    //         bag.m_customData = new Dictionary<string, string>(oldBag.m_customData);
+    //         bag.isLoaded = false;
+    //         bag.Load();
+    //     }
+    // }
 
-        public static void AddCustomData(ItemDrop.ItemData? item, InventoryGui instance)
+    [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.DoCrafting))]
+    private static class InventoryGui_DoCrafting_Postfix
+    {
+        private static void Postfix(InventoryGui __instance, Player player)
         {
-            if (item is not Bag bag || instance.m_craftUpgradeItem is not Bag oldBag) return;
-            bag.m_customData = new(oldBag.m_customData);
-            bag.isLoaded = false;
-            bag.Load();
+            if (__instance.m_craftUpgradeItem is not Bag oldBag) return;
+            var item = player.GetInventory().GetItemAt(oldBag.m_gridPos.x, oldBag.m_gridPos.y);
+            if (item is not Bag newBag) return;
+            if (item.m_shared.m_name != oldBag.m_shared.m_name) return;
+            item.m_customData = new Dictionary<string, string>(oldBag.m_customData);
+            newBag.isLoaded = false;
+            newBag.Load();
         }
     }
     
@@ -164,7 +180,8 @@ public static class BagGui
             }
             else
             {
-                Vector2i pos = new Vector2i(Mathf.RoundToInt(ZInput.mousePosition.x), Mathf.RoundToInt(ZInput.mousePosition.y));
+                var mousePosition = ZInput.instance.Internal_GetPointerPosition();
+                Vector2i pos = new Vector2i(Mathf.RoundToInt(mousePosition.x), Mathf.RoundToInt(mousePosition.y));
                 item = __instance.m_playerGrid.GetItem(pos);
             }
             
