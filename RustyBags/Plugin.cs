@@ -7,11 +7,9 @@ using BepInEx.Logging;
 using HarmonyLib;
 using ItemManager;
 using LocalizationManager;
-using RustyBags.Managers;
 using RustyBags.Utilities;
 using ServerSync;
 using UnityEngine;
-using Toggle = RustyBags.Managers.Toggle;
 
 namespace RustyBags
 {
@@ -24,7 +22,7 @@ namespace RustyBags
     public class RustyBagsPlugin : BaseUnityPlugin
     {
         internal const string ModName = "RustyBags";
-        internal const string ModVersion = "1.3.6";
+        internal const string ModVersion = "1.3.7";
         internal const string Author = "RustyMods";
         private const string ModGUID = Author + "." + ModName;
         public const string ConfigFileName = ModGUID + ".cfg";

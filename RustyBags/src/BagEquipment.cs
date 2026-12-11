@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using HarmonyLib;
 using JetBrains.Annotations;
-using RustyBags.Managers;
 using UnityEngine;
 
 namespace RustyBags;

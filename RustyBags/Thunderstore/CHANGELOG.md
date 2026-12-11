@@ -1,3 +1,6 @@
+## 1.3.7
+- ensuring bag inventory saves while carrying multiple bags and swapping inventories.
+
 ## 1.3.6
 - fixed upgrading bag not transferring items.
 

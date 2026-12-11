@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using JetBrains.Annotations;
-using RustyBags.Managers;
 using TMPro;
 using UnityEngine;
 
@@ -22,15 +20,20 @@ public static class BagGui
     {
         ShouldCheckAutoOpen = Harmony.GetPatchInfo(AccessTools.Method(typeof(InventoryGui), nameof(InventoryGui.UpdateContainer))).Owners.Count > 1;
     }
-
-    [HarmonyPatch(typeof(Player), nameof(Player.SetLocalPlayer))]
-    private static class Player_SetLocalPlayer_Patch
+    
+    [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Awake))]
+    private static class InventoryGui_Awake_Patch
     {
-        [UsedImplicitly]
-        // make sure new local player reset current bag state
-        private static void Postfix()
+        private static void Prefix(InventoryGui __instance)
         {
-            m_currentBag = null;
+            GameObject ButtonContainer = new GameObject("bag_buttons");
+            RectTransform rect = ButtonContainer.AddComponent<RectTransform>();
+            rect.SetParent(__instance.m_container, false);
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(0f, 0f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = Vector2.zero;
+            ButtonContainer.AddComponent<BagButtons>();
         }
     }
     
@@ -51,39 +54,23 @@ public static class BagGui
                 return Configs.MultipleBags || item is not Bag || !localPlayer.GetInventory().HasBag();
             }
             
-            if (m_currentBag is { isOpen: true })
+            if (BagGui.m_currentBag is { isOpen: true })
             {
                 localPlayer.RemoveEquipAction(item);
                 localPlayer.UnequipItem(item);
-                if (grid.GetInventory() == m_currentBag.inventory)
+                if (grid.GetInventory() == BagGui.m_currentBag.inventory)
                 {
                     localPlayer.GetInventory().MoveItemToThis(grid.GetInventory(), item);
                 }
                 else
                 {
-                    m_currentBag.inventory.MoveItemToThis(localPlayer.GetInventory(), item);
+                    BagGui.m_currentBag.inventory.MoveItemToThis(localPlayer.GetInventory(), item);
                 }
                 __instance.m_moveItemEffects.Create(__instance.transform.position, Quaternion.identity); 
                 return false;
             }   
             
             return true;
-        }
-    }
-    
-    [HarmonyPatch(typeof(InventoryGrid), nameof(InventoryGrid.UpdateGui))]
-    private static class InventoryGrid_UpdateGui_Patch
-    {
-        // Remove numbers in the grid gui
-        [UsedImplicitly]
-        private static void Postfix(InventoryGrid __instance)
-        {
-            if (__instance.m_inventory is not BagInventory) return;
-            foreach (InventoryElement? element in __instance.m_elements)
-            {
-                
-                element.transform.Find("binding").GetComponent<TMP_Text>().enabled = false;
-            }
         }
     }
     
@@ -121,14 +108,15 @@ public static class BagGui
     //         bag.Load();
     //     }
     // }
-
+    
     [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.DoCrafting))]
     private static class InventoryGui_DoCrafting_Postfix
     {
         private static void Postfix(InventoryGui __instance, Player player)
         {
             if (__instance.m_craftUpgradeItem is not Bag oldBag) return;
-            var item = player.GetInventory().GetItemAt(oldBag.m_gridPos.x, oldBag.m_gridPos.y);
+            var item = player.GetInventory()
+                .GetItemAt(oldBag.m_gridPos.x, oldBag.m_gridPos.y);
             if (item is not Bag newBag) return;
             if (item.m_shared.m_name != oldBag.m_shared.m_name) return;
             item.m_customData = new Dictionary<string, string>(oldBag.m_customData);
@@ -144,10 +132,12 @@ public static class BagGui
         private static void Postfix(InventoryGui __instance)
         {
             if (__instance.m_currentContainer != null || m_currentBag is not { isOpen: true }) return;
-            __instance.m_containerWeight.text = Mathf.CeilToInt(m_currentBag.GetInventoryWeight()).ToString();
+            __instance.m_containerWeight.text = Mathf
+                .CeilToInt(m_currentBag.GetInventoryWeight())
+                .ToString();
         }
     }
-
+    
     [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Hide))]
     private static class InventoryGui_Hide_Patch
     {
@@ -234,6 +224,7 @@ public static class BagGui
             return false;
         }
     }
+    
     
     [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.OnStackAll))]
     private static class InventoryGui_OnStackAll_Patch

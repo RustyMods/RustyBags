@@ -1,60 +1,10 @@
-﻿using System.Collections.Generic;
 using HarmonyLib;
 using JetBrains.Annotations;
 
 namespace RustyBags;
 
-public class Quiver : Bag
+public static class Attack_Patches
 {
-    public ItemDrop.ItemData? ammoItem;
-
-    public Quiver(ItemDrop.ItemData item) : base(item)
-    {
-    }
-
-    protected override void SetupInventory()
-    {
-        BagSetup setup = BagSetup.bags[m_shared.m_name];
-        BagSetup.Size? size = setup.sizes.TryGetValue(m_quality, out var s) ? s : new BagSetup.Size(1, 1); 
-        inventory = new QuiverInventory("Quiver", this, Player.m_localPlayer?.GetInventory().m_bkg, size.width, size.height);
-    }
-
-    protected override void UpdateAttachments()
-    {
-        ammoItem = null;
-        List<ItemDrop.ItemData>? list = inventory.GetAllItemsInGridOrder();
-        for (var index = 0; index < list.Count; ++index)
-        {
-            ItemDrop.ItemData? item = list[index];
-            if (ammoItem == null)
-            {
-                ammoItem = item;
-                item.m_equipped = true;
-            }
-            else
-            {
-                item.m_equipped = false;
-            }
-        }
-
-        if (ammoItem?.m_shared.m_ammoType == "$ammo_bolts")
-        {
-            if (!ammoItem.IsValidBolt())
-            {
-                string randomBolt = BoltExclusion.GetRandomBoltName();
-                m_bagEquipment?.SetArrowItem(ammoItem != null ? randomBolt : "", ammoItem?.m_stack ?? 0, true);
-            }
-            else
-            {
-                m_bagEquipment?.SetArrowItem(ammoItem?.m_dropPrefab.name ?? "", ammoItem?.m_stack ?? 0, true);
-            }
-        }
-        else
-        {
-            m_bagEquipment?.SetArrowItem(ammoItem?.m_dropPrefab.name ?? "", ammoItem?.m_stack ?? 0);
-        }
-    }
-
     [HarmonyPatch(typeof(Attack), nameof(Attack.EquipAmmoItem))]
     private static class Attack_EquipAmmoItem_Patch
     {
@@ -85,7 +35,7 @@ public class Quiver : Bag
         private static bool Prefix(Humanoid character, ItemDrop.ItemData weapon, ref bool __result)
         {
             if (__result || character.GetEquippedQuiver() is not {} quiver || quiver.ammoItem == null || quiver.ammoItem.m_shared.m_ammoType != weapon.m_shared.m_ammoType) return true;
-            __result = quiver.ammoItem.m_shared.m_itemType != ItemType.Consumable || character.CanConsumeItem(quiver.ammoItem);
+            __result = quiver.ammoItem.m_shared.m_itemType != ItemDrop.ItemData.ItemType.Consumable || character.CanConsumeItem(quiver.ammoItem);
             return false;
         }
     }
@@ -121,7 +71,7 @@ public class Quiver : Bag
             ammoItem = quiver.ammoItem!;
             __instance.m_ammoItem = ammoItem;
 
-            if (ammoItem.m_shared.m_itemType is ItemType.Consumable)
+            if (ammoItem.m_shared.m_itemType is ItemDrop.ItemData.ItemType.Consumable)
             {
                 __result = __instance.m_character.ConsumeItem(quiver.inventory, ammoItem);
             }

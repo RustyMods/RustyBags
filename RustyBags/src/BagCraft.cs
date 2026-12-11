@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
-using RustyBags.Managers;
 
 namespace RustyBags;
 
@@ -128,7 +127,8 @@ public static class BagCraft
     public static IEnumerable<CodeInstruction> HaveRequirements_Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         MethodInfo? target1 = AccessTools.Method(typeof(Inventory), nameof(Inventory.CountItems));
-        MethodInfo? target2 = AccessTools.Method(typeof(Inventory), nameof(Inventory.HaveItem), new Type[]{typeof(string), typeof(bool)});
+        MethodInfo? target2 = AccessTools.Method(typeof(Inventory), nameof(Inventory.HaveItem), [typeof(string), typeof(bool)
+        ]);
             
         MethodInfo? getCount = AccessTools.Method(typeof(BagCraft), nameof(CountItems));
         MethodInfo? haveItem = AccessTools.Method(typeof(BagCraft), nameof(HaveItem));
@@ -149,7 +149,8 @@ public static class BagCraft
 
     public static IEnumerable<CodeInstruction> ConsumeResources_Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        MethodInfo? target = AccessTools.Method(typeof(Inventory), nameof(Inventory.RemoveItem), new Type[] { typeof(string), typeof(int), typeof(int), typeof(bool) });
+        MethodInfo? target = AccessTools.Method(typeof(Inventory), nameof(Inventory.RemoveItem), [typeof(string), typeof(int), typeof(int), typeof(bool)
+        ]);
         MethodInfo? method = AccessTools.Method(typeof(BagCraft), nameof(RemoveItem));
         return new CodeMatcher(instructions)
             .Start()

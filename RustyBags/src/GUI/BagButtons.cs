@@ -1,5 +1,4 @@
-﻿using HarmonyLib;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
@@ -7,22 +6,6 @@ namespace RustyBags;
 
 public class BagButtons : MonoBehaviour
 {
-    [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Awake))]
-    private static class InventoryGui_Awake_Patch
-    {
-        private static void Prefix(InventoryGui __instance)
-        {
-            GameObject ButtonContainer = new GameObject("bag_buttons");
-            RectTransform rect = ButtonContainer.AddComponent<RectTransform>();
-            rect.SetParent(__instance.m_container, false);
-            rect.anchorMin = new Vector2(0f, 0f);
-            rect.anchorMax = new Vector2(0f, 0f);
-            rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = Vector2.zero;
-            ButtonContainer.AddComponent<BagButtons>();
-        }
-    }
-
     public static BagButtons? instance;
 
     private ButtonElement hide = null!;
@@ -131,7 +114,7 @@ public class BagButtons : MonoBehaviour
 
         public ButtonElement Create(Transform parent, string name)
         {
-            GameObject clone = UnityEngine.Object.Instantiate(go, parent);
+            GameObject clone = Instantiate(go, parent);
             clone.name = name;
             return new ButtonElement(clone);
         }

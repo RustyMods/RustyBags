@@ -5,7 +5,7 @@ using BepInEx.Configuration;
 using JetBrains.Annotations;
 using ServerSync;
 
-namespace RustyBags.Managers;
+namespace RustyBags;
 
 public enum Toggle { On = 1, Off = 0 }
 

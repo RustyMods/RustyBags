@@ -139,16 +139,26 @@
         <Compile Include="Managers\MaterialReplacer.cs" />
         <Compile Include="Plugin.cs"/>
         <Compile Include="Properties\AssemblyInfo.cs"/>
-        <Compile Include="src\Bag.cs" />
-        <Compile Include="src\BagButtons.cs" />
         <Compile Include="src\BagCraft.cs" />
-        <Compile Include="src\BagGui.cs" />
-        <Compile Include="src\BagInventory.cs" />
         <Compile Include="src\BagEquipment.cs" />
+        <Compile Include="src\Bag\Attack_Patches.cs" />
+        <Compile Include="src\Bag\Bag.cs" />
+        <Compile Include="src\Bag\BagSetup.cs" />
+        <Compile Include="src\Bag\Bag_Extensions.cs" />
+        <Compile Include="src\Bag\Humanoid_Patches.cs" />
+        <Compile Include="src\Bag\ItemData_Patches.cs" />
+        <Compile Include="src\Bag\Quiver.cs" />
         <Compile Include="src\BoltExclusion.cs" />
         <Compile Include="src\EpicLoot_Compat.cs" />
+        <Compile Include="src\GUI\BagButtons.cs" />
+        <Compile Include="src\GUI\BagGui.cs" />
+        <Compile Include="src\GUI\Player_Patches.cs" />
+        <Compile Include="src\Inventory\BagInventory.cs" />
+        <Compile Include="src\Inventory\InventoryGrid_Patches.cs" />
+        <Compile Include="src\Inventory\Inventory_Extensions.cs" />
+        <Compile Include="src\Inventory\Inventory_Patches.cs" />
+        <Compile Include="src\Inventory\QuiverInventory.cs" />
         <Compile Include="src\ModelReplacer.cs" />
-        <Compile Include="src\Quiver.cs" />
         <Compile Include="src\SE_Bag.cs" />
         <Compile Include="src\Charms.cs" />
         <Compile Include="Utilities\Dir.cs" />
@@ -160,9 +170,8 @@
     </ItemGroup>
     <ItemGroup>
         <Content Include=".gitignore"/>
-        <EmbeddedResource Include="D:\VALHEIM\RIPS\CallToArms\AssetBundles\StandaloneWindows\bags_bundle">
-          <Link>assets\bags_bundle</Link>
-        </EmbeddedResource>
+        <EmbeddedResource Include="assets\bags_bundle" />
+        <Content Include="assets\bags_bundle.manifest" />
         <Content Include="environment.props"/>
         <Content Include="ILRepack.targets"/>
         <Content Include="Libs\AzuExtendedPlayerInventoryAPI.dll">
